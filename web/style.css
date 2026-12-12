@@ -8,14 +8,14 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #192e25;
-  background: #f5f6f2;
-  --ink: #193a2d;
-  --muted: #67736e;
-  --line: #dce3db;
-  --green: #b7ef89;
+  color: #0f172a;
+  background: #f8fafc;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --accent: #38bdf8;
   --white: #fff;
-  --dim: #edf1ed;
+  --dim: #f1f5f9;
   --alert: #b63c23;
 }
 body {
@@ -50,7 +50,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #76ab6c;
+  outline: 3px solid #6366f1;
   outline-offset: 3px;
 }
 header {
@@ -104,7 +104,7 @@ button {
   font-weight: 600;
 }
 button:hover {
-  background: #eef4ef;
+  background: #eef2ff;
 }
 .plain {
   background: none;
@@ -113,7 +113,7 @@ button:hover {
 }
 .plain:hover {
   background: none;
-  color: #45834b;
+  color: #4338ca;
 }
 .brand {
   font-size: 20px;
@@ -158,8 +158,12 @@ small {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #38a366;
-  box-shadow: 0 0 0 4px #eaf6ed;
+  background: #2563eb;
+  box-shadow: 0 0 0 4px #dbeafe;
+}
+.local.public-demo i {
+  background: #15803d;
+  box-shadow: 0 0 0 4px #dcfce7;
 }
 .ico {
   width: 18px;
@@ -173,15 +177,15 @@ small {
   color: white;
 }
 .ink:hover {
-  background: #2e5745;
+  background: #1e293b;
 }
-.lime {
-  background: var(--green);
-  border-color: var(--green);
-  color: #122e20;
+.sky {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0f172a;
 }
-.lime:hover {
-  background: #cdf8ae;
+.sky:hover {
+  background: #7dd3fc;
 }
 .danger {
   color: var(--alert);
@@ -231,7 +235,7 @@ p {
   overflow: hidden;
   border-radius: 20px;
   padding: 35px 38px;
-  background: #173a2b;
+  background: #0f172a;
   color: white;
   min-height: 238px;
   display: flex;
@@ -258,14 +262,14 @@ p {
   align-items: baseline;
   gap: 6px;
   min-width: 0;
-  color: #e0eae1;
+  color: #e2e8f0;
   font-size: 12px;
   line-height: 1.4;
 }
 .judge-steps li::before {
   content: counter(judge-step);
   flex: none;
-  color: #bcf496;
+  color: #93c5fd;
   font-weight: 750;
 }
 .sample-notice {
@@ -288,7 +292,7 @@ p {
   margin-top: 10px;
 }
 .hero p {
-  color: #cbdbcf;
+  color: #cbd5e1;
   margin: 10px 0 21px;
   max-width: 475px;
   font-size: 14.5px;
@@ -303,7 +307,7 @@ p {
   font-weight: 700;
 }
 .hero .eyebrow {
-  color: #bcf496;
+  color: #93c5fd;
 }
 .art {
   height: 100%;
@@ -318,7 +322,7 @@ p {
 }
 .switch {
   display: inline-flex;
-  background: #e5ebe4;
+  background: #e2e8f0;
   border-radius: 9px;
   padding: 3px;
   gap: 3px;
@@ -329,13 +333,13 @@ p {
   padding: 7px 11px;
   font-weight: 500;
   font-size: 13px;
-  color: #53665b;
+  color: #475569;
   border-radius: 7px;
 }
 .switch .active {
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 1px 2px #18372818;
+  box-shadow: 0 1px 2px #0f172a18;
 }
 .cards,
 .split {
@@ -361,8 +365,8 @@ p {
   place-items: center;
   width: 44px;
   height: 44px;
-  background: #e2f3d8;
-  color: #346231;
+  background: #dbeafe;
+  color: #1d4ed8;
   border-radius: 13px;
 }
 .tile .ico {
@@ -370,12 +374,12 @@ p {
   height: 25px;
 }
 .tile.v1 {
-  background: #e8e8ff;
-  color: #5550a0;
+  background: #e0e7ff;
+  color: #4338ca;
 }
 .tile.v2 {
-  background: #ffead3;
-  color: #995b23;
+  background: #e0f2fe;
+  color: #0369a1;
 }
 .badge {
   display: inline-flex;
@@ -384,9 +388,13 @@ p {
   font-weight: 600;
   gap: 5px;
   border-radius: 30px;
-  background: #eaf7eb;
-  color: #246039;
+  background: #eff6ff;
+  color: #1d4ed8;
   padding: 5px 9px;
+}
+.badge.verified {
+  background: #dcfce7;
+  color: #166534;
 }
 .badge .ico,
 .small .ico {
@@ -402,8 +410,8 @@ p {
   color: #ae3d25;
 }
 .badge.off {
-  background: #f1f2ef;
-  color: #69736a;
+  background: #f1f5f9;
+  color: #475569;
 }
 .card h3 {
   font-size: 19px;
@@ -420,8 +428,8 @@ p {
   flex-wrap: wrap;
 }
 .tag {
-  background: #f1f4f1;
-  color: #3f5448;
+  background: #f1f5f9;
+  color: #334155;
   font-weight: 500;
   border-radius: 6px;
   padding: 5px 8px;
@@ -443,7 +451,7 @@ p {
   padding-left: 22px;
 }
 .card footer {
-  border-top: 1px solid #e8ece7;
+  border-top: 1px solid #e2e8f0;
   padding-top: 15px;
 }
 .card footer .plain {
@@ -451,7 +459,7 @@ p {
 }
 .sample {
   display: inline-block;
-  color: #617060;
+  color: #475569;
   font-size: 11px;
   font-weight: 600;
   padding: 5px 8px;
@@ -496,8 +504,8 @@ select,
 textarea {
   min-width: 0;
   width: 100%;
-  background: #fcfdfa;
-  border: 1px solid #cfd8cf;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
   color: var(--ink);
   border-radius: 8px;
   padding: 11px 12px;
@@ -540,7 +548,7 @@ code,
 .noticeBox,
 .outcome {
   border-radius: 12px;
-  background: #eff6eb;
+  background: #eff6ff;
   padding: 15px;
   display: grid;
   gap: 9px;
@@ -550,7 +558,7 @@ code,
   margin: 0;
 }
 .outcome p {
-  color: #435a49;
+  color: #334155;
 }
 .outcome.warning {
   background: #fff1ec;
@@ -566,7 +574,7 @@ pre {
 pre {
   max-height: 265px;
   overflow: auto;
-  background: #f5f7f4;
+  background: #f1f5f9;
   border-radius: 10px;
   padding: 14px;
   margin: 8px 0;
@@ -644,10 +652,10 @@ dialog {
   border: 1px solid var(--line);
   border-radius: 20px;
   color: var(--ink);
-  box-shadow: 0 20px 70px #14291e26;
+  box-shadow: 0 20px 70px #0f172a26;
 }
 dialog::backdrop {
-  background: #0f241d5c;
+  background: #0f172a5c;
   backdrop-filter: blur(4px);
 }
 dialog .title {
@@ -670,7 +678,7 @@ dialog h2 {
   padding: 14px 21px;
   border-radius: 12px;
   color: white;
-  background: #1b3d2f;
+  background: #1e293b;
   z-index: 4;
   max-width: 90%;
   font-size: 14px;
