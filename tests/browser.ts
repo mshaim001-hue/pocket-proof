@@ -19,7 +19,7 @@ const browser = await chromium.launch({
   headless: true,
 });
 try {
-  const page = await browser.newPage({ viewport: { width: 1460, height: 960 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.name));
   const click = (name: string) =>
@@ -28,6 +28,20 @@ try {
     page.getByText(text, { exact: true }).first().waitFor({ state: 'visible', timeout: 5000 });
   await page.goto('http://127.0.0.1:' + address.port);
   await visible('Experience vault');
+  const landing = async () => {
+    await page.locator('.head .sub').filter({ hasText: 'freelancers & contractors' }).waitFor();
+    const steps = page.getByRole('list', { name: 'Judge walkthrough' });
+    await steps.waitFor({ state: 'visible' });
+    assert.equal(await steps.locator('li').count(), 3);
+    assert.equal(await page.locator('.card-outcome').count(), 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.equal(
+      await steps.evaluate((el) =>
+        [...el.children].every((li) => li.scrollWidth <= li.clientWidth + 1)),
+      true,
+    );
+  };
+  await landing();
   if (process.env.PREVIEW) await page.screenshot({ path: process.env.PREVIEW + '/vault.png' });
   await click('Run recruiter demo');
   await visible('75%');
@@ -44,9 +58,18 @@ try {
   await visible('Access denied');
   await click('Vault');
   await click('View proof');
+  await visible('Multi-agent routing and compliance checks for automated client onboarding workflows.');
+  assert.equal(await page.getByRole('dialog').locator('.proof-outcome').count(), 1);
+  const fingerprint = await page.getByRole('dialog').locator('.break').innerText();
   await page.locator('input[name="commits"]').fill('450');
   await click('Save changes');
   await visible('Manually Edited');
+  await click('View proof');
+  assert.equal(await page.getByRole('dialog').locator('.break').innerText(), fingerprint);
+  assert.equal(await page.getByRole('dialog').locator('.proof-outcome').count(), 1);
+  await click('Restore snapshot');
+  await page.locator('.card').first().getByText('Verified via Git').waitFor();
+
   await click('New guest pass');
   await page.locator('input[name="label"]').fill('Guest test');
   await page.locator('input[name="project"]').last().check();
@@ -61,6 +84,7 @@ try {
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     true,
   );
+  await landing();
   if (process.env.PREVIEW) await page.screenshot({ path: process.env.PREVIEW + '/mobile.png' });
   assert.deepEqual(errors, []);
   const sessions = new DemoSessions(new Set());
@@ -73,6 +97,8 @@ try {
     const url = 'http://127.0.0.1:' + addr.port;
     await page.goto(url);
     await visible('Public demo');
+    await visible('Synthetic projects only. Use sample data, not private information.');
+    await landing();
     assert.equal(await page.getByText('Import scan').count(), 0);
     await click('Run recruiter demo');
     await visible('75%');

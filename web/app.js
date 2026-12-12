@@ -51,6 +51,13 @@ const jobs = [
   'Privacy tooling team looking for Python, FastAPI, Docker and PostgreSQL.',
   'Backend role: Go, MCP, SQLite and Kafka.',
 ];
+// Illustrative demo copy, kept separate from Git evidence and guest data.
+const demoOutcomes = new Map([
+  ['demo-orbit', 'Multi-agent routing and compliance checks for automated client onboarding workflows.'],
+  ['demo-veil', 'Local PII redaction and auto-classification pipeline for client document packs.'],
+  ['demo-port', 'Scoped read-only MCP bridge connecting internal data sources to AI agents with audit logging.'],
+]);
+const demoOutcome = (c) => (c.demo ? demoOutcomes.get(c.id) : undefined);
 let state,
   page = 'vault',
   filter = 'all',
@@ -82,7 +89,7 @@ async function load() {
 }
 const badge = (c) =>
   c.badge === 'verified_git'
-    ? `<span class="badge">${icon('shield')}Verified via Git</span>`
+    ? `<span class="badge verified">${icon('shield')}Verified via Git</span>`
     : '<span class="badge manual">Manually Edited</span>';
 const tags = (values) =>
   `<div class="tags">${values.map((v) => `<span class="tag">${esc(v)}</span>`).join('')}</div>`;
@@ -91,25 +98,27 @@ const btn = (id, text, cls = '', ico = '') =>
 const head = (title, sub, buttons = '') =>
   `<div class="head"><div><h1>${title}</h1><p class="sub">${sub}</p></div><div class="actions">${buttons}</div></div>`;
 const art = `<svg class="art" viewBox="0 0 500 250" fill="none" aria-hidden="true">
-<defs><pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="m0 0 48 24M48 0 0 24" stroke="#60967d" opacity=".23"/></pattern><linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".4" stop-color="white"/></linearGradient><mask id="fadeMask"><rect width="500" height="250" fill="url(#fade)"/></mask></defs>
+<defs><pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="m0 0 48 24M48 0 0 24" stroke="#60a5fa" opacity=".23"/></pattern><linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".4" stop-color="white"/></linearGradient><mask id="fadeMask"><rect width="500" height="250" fill="url(#fade)"/></mask></defs>
 <rect width="500" height="250" fill="url(#grid)" mask="url(#fadeMask)"/>
-<path d="m110 163 158-82 144 66-160 82z" fill="#0a261b" opacity=".65"/>
+<path d="m110 163 158-82 144 66-160 82z" fill="#020617" opacity=".65"/>
 <g stroke-linejoin="round" stroke-width="1.6">
-<path d="M138 133v12l124 63 132-69v-12" fill="#598a69" stroke="#96bf95"/>
-<path d="m138 133 130-66 126 60-132 69z" fill="#28513e" stroke="#96bf95"/>
-<path d="M138 105v12l124 63 132-69V99" fill="#659d75" stroke="#b5e69e"/>
-<path d="m138 105 130-66 126 60-132 69z" fill="#37684c" stroke="#b5e69e"/>
-<path d="M138 76v12l124 63 132-69V70" fill="#a3d586" stroke="#cbf7a8"/>
-<path d="m138 76 130-66 126 60-132 69z" fill="#d2f6b5" stroke="#e5ffce"/>
-<path d="m173 75 36-18 25 13-36 18z" fill="#51895b"/>
-<path d="m224 50 42-22m-31 28 21-11m-33 55 60-31m-48 37 39-20" stroke="#629969" stroke-width="5" stroke-linecap="round"/>
-<path d="m324 88 45 15v35q0 31-45 54-45-23-45-54v-35z" fill="#122e22" stroke="#b8ef8d" stroke-width="3"/><path d="m302 136 15 15 29-33" stroke="#b8ef8d" stroke-width="8" stroke-linecap="round"/>
-</g><path d="M103 76h20m-10-10v20M409 153h21m-10-11v21M400 36h12m-6-6v12" stroke="#b8ef8d" stroke-width="2"/></svg>`;
+<path d="M138 133v12l124 63 132-69v-12" fill="#3558a8" stroke="#93c5fd"/>
+<path d="m138 133 130-66 126 60-132 69z" fill="#1e3a8a" stroke="#93c5fd"/>
+<path d="M138 105v12l124 63 132-69V99" fill="#4f46e5" stroke="#a5b4fc"/>
+<path d="m138 105 130-66 126 60-132 69z" fill="#3730a3" stroke="#a5b4fc"/>
+<path d="M138 76v12l124 63 132-69V70" fill="#60a5fa" stroke="#bfdbfe"/>
+<path d="m138 76 130-66 126 60-132 69z" fill="#dbeafe" stroke="#eff6ff"/>
+<path d="m173 75 36-18 25 13-36 18z" fill="#1d4ed8"/>
+<path d="m224 50 42-22m-31 28 21-11m-33 55 60-31m-48 37 39-20" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/>
+<path d="m324 88 45 15v35q0 31-45 54-45-23-45-54v-35z" fill="#0f172a" stroke="#7dd3fc" stroke-width="3"/><path d="m302 136 15 15 29-33" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round"/>
+</g><path d="M103 76h20m-10-10v20M409 153h21m-10-11v21M400 36h12m-6-6v12" stroke="#7dd3fc" stroke-width="2"/></svg>`;
 function card(c, i) {
   const f = c.facts;
+  const outcome = demoOutcome(c);
   return `<article class="card">
  <div class="between"><div class="tile v${i % 3}">${icon(['network', 'file', 'plug'][i % 3])}</div>${badge(c)}</div>
  <div><h3>${esc(c.title)}</h3><div class="small smallrow">${month(f.start)} – ${month(f.end)} · ${c.demo ? 'Demo sample' : 'Local scan'}</div></div>
+ ${outcome ? `<p class="card-outcome">${esc(outcome)}</p>` : ''}
  ${tags(f.stack)}
  <div class="metrics"><div class="metric"><small>Commits</small><b>${f.commits}</b></div><div class="metric"><small>Author share</small><b>${f.share === null ? 'N/A' : f.share + '%'}</b></div></div>
  <footer class="between"><span class="small smallrow">${icon('lock')}NDA protected${c.hidden.length ? ' · ' + c.hidden.length + ' hidden' : ''}</span>
@@ -122,15 +131,19 @@ function vault() {
   return (
     head(
       'Experience vault',
-      state.publicDemo
-        ? 'Synthetic projects only. Use sample data, not private information.'
-        : 'Share evidence of your work, not the code behind it.',
+      'Prove private NDA work for freelancers &amp; contractors to client and hiring agents over MCP — scanned locally from Git, zero source code uploaded.',
       (state.publicDemo ? '' : btn('import', 'Import scan', '', 'import')) +
         btn('new', 'New guest pass', 'ink', 'plus'),
     ) +
     `<section class="hero"><div class="intro"><div class="eyebrow">${icon('lab')}Interactive demo</div>
  <h2>See what a recruiter sees.</h2><p>Give a recruiter agent access to two sample projects. Watch it check role fit over MCP while private details stay off limits.</p>
- ${btn('demo', 'Run recruiter demo', 'lime', 'lab')}</div>${art}</section>
+ ${btn('demo', 'Run recruiter demo', 'sky', 'lab')}
+ <ol class="judge-steps" aria-label="Judge walkthrough">
+   <li>Run recruiter demo</li>
+   <li>Click Test NDA leak attempt, then check Audit log</li>
+   <li>Open View proof and edit a metric to test the SHA-256 tamper check</li>
+ </ol></div>${art}</section>
+ ${state.publicDemo ? '<p class="sample-notice">Synthetic projects only. Use sample data, not private information.</p>' : ''}
  <div class="between section"><h2>Experience cards <span class="muted"> · ${visible.length}</span></h2>
  <div class="switch" ${state.publicDemo ? 'hidden' : ''}>${(state.publicDemo
    ? []
@@ -224,6 +237,7 @@ function updateTrace() {
     .forEach((b) => (b.disabled = running));
 }
 function render() {
+  document.querySelector('.local').classList.toggle('public-demo', state.publicDemo);
   document.querySelector('.local').innerHTML =
     '<i></i>' + (state.publicDemo ? 'Public demo' : 'Local vault');
   $('nav').innerHTML = Object.entries(labels)
@@ -268,9 +282,11 @@ function newPass() {
 }
 function edit(c) {
   const f = c.facts;
+  const outcome = demoOutcome(c);
   modal(
     c.title,
     `<form class="stack" id="edit" data-id="${c.id}"><div class="inline">${badge(c)}<small>${c.demo ? 'Synthetic sample' : 'Local scan'}</small></div>
+ ${outcome ? `<section class="proof-outcome" aria-label="Sample project outcome"><p class="darkLabel">Sample project outcome</p><p>${esc(outcome)}</p><small>Illustrative description, not Git-verified.</small></section>` : ''}
  <div>${tags([...f.architecture, ...f.documentation])}</div>
  <div class="two">${['commits', 'share', 'start', 'end'].map((k) => `<label>${names[k]}${c.changed.includes(k) ? ' · Edited' : ''}<input name="${k}" type="${['start', 'end'].includes(k) ? 'date' : 'number'}" value="${esc(f[k])}" ${k === 'share' ? 'step="0.1" min="0" max="100"' : 'required'}></label>`).join('')}</div>
  <label>Engineering pattern (inferred)<select name="challenge">${state.claims.map((a) => `<option ${a === f.challenge ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
