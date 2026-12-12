@@ -12,7 +12,8 @@
     "mcp": "node mcp-server/stdio.ts",
     "test": "node --test tests/*.test.ts",
     "check": "tsc --noEmit",
-    "smoke": "node tests/browser.ts"
+    "smoke": "node tests/browser.ts",
+    "build": "tsc -p tsconfig.vercel.json && node scripts/package-demo.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

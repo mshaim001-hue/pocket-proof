@@ -23,6 +23,18 @@ Open **http://127.0.0.1:4317** and click **Run recruiter demo**. No account, bui
 | 1:10 | **Vault → View proof** | Hide the commit count and save. The badge stays verified. Change a metric and save: it becomes manually edited. Restore the snapshot to reset values; uncheck hidden fields separately. |
 | 1:35 | **New guest pass** | Select just one project, a label and a deadline. Choose **Open sandbox** and compare the resulting citations. |
 
+## Deploy the synthetic demo on Vercel + Upstash
+
+This is a **separate, demo-only** entry point. It never opens a local vault or enables the scanner, owner access or optional model, even if local environment settings are present.
+
+1. Choose a dedicated **free** Upstash Redis database. In the Vercel project, configure server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (the read/write pair, not the read-only token). The integration's `KV_REST_API_URL` and `KV_REST_API_TOKEN` pair is also accepted. Use a complete pair from one database; the Upstash-prefixed pair takes precedence. Never put values in the repository, browser, logs or screenshots.
+2. Import the repo root as **Other**, **Node.js 24.x**, with no dashboard build overrides. `vercel.json` installs the lockfile, runs `npm run build`, exposes only `public/` as static output and routes the UI, assets, MCP and health endpoint to [one Node function](https://vercel.com/docs/functions/runtimes/node-js). Use only the free plan; leave paid upgrades off. Enable system environment variables for the deployment. Exact `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_BRANCH_URL` are accepted. Set `PUBLIC_HOST` for another HTTPS domain, without scheme or path. Do not use wildcards. Redeploy after changing environment variables.
+3. Check `/healthz` for `{"ok":true}` (includes a Redis ping), then run the demo, block a sample NDA request and revoke the pass. Check that another browser profile has its own empty audit. If storage is missing or fails, the server returns an error rather than switching to per-process sessions.
+
+Each request uses a fresh synthetic SQLite projection. [Atomic Redis scripts](https://upstash.com/docs/redis/sdks/ts/commands/scripts/eval) coordinate one-hour idle expiry, bounded traffic, revocations, sanitized audit and synthetic edits across instances. Only digests of random credentials are stored; reviewer labels are generated. No raw prompts, job descriptions or client data belong in this demo. A conflicting update forces a fresh authorization check. The browser refreshes the audit after tools and every 12 seconds while visible. Set edge traffic controls and check the provider's free usage before sharing publicly; application limits do not guarantee free-tier capacity.
+
+`npm run build` compiles just the serverless dependencies and packages the four web assets. `npm test` checks the routing table, cross-instance state, simultaneous revoke, scopes and storage failure using a local Redis protocol double. No external credentials are needed for tests.
+
 ## Deploy a synthetic demo (Render)
 
 The local default is unchanged: only `PUBLIC_DEMO=1` enables public mode. `HOST` alone is ignored.
@@ -38,7 +50,7 @@ docker build -t pocket-proof-demo .
 docker run --rm -p 127.0.0.1:4317:4317 -e PUBLIC_HOST=127.0.0.1:4317 pocket-proof-demo
 ```
 
-Public mode uses a fresh **in-memory SQLite database per browser session**, ignoring `POCKET_HOME`, owner files and model settings even when configured. No scanner or stdio entry point ships in the image. Demo passes require the same browser session, cannot be shared remotely and expire after one hour. Edits and audit history reset after one idle hour or a service restart. Each session is capped at 20 issued passes, the latest 100 audit entries and 120 dynamic requests/minute; the instance caps 128 sessions and 2,400 dynamic requests/minute. These are demo budgets, not a substitute for edge traffic controls.
+The Docker/Render public mode uses a fresh **in-memory SQLite database per browser session**, ignoring `POCKET_HOME`, owner files and model settings even when configured. No scanner or stdio entry point ships in the image. Demo passes require the same browser session, cannot be shared remotely and expire after one hour. Edits and audit history reset after one idle hour or a service restart. Each session is capped at 20 issued passes, the latest 100 audit entries and 120 dynamic requests/minute; the instance caps 128 sessions and 2,400 dynamic requests/minute. These are demo budgets, not a substitute for edge traffic controls.
 
 ## Import a real project (local only)
 

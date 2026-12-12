@@ -259,7 +259,7 @@ function modal(title, body) {
 function newPass() {
   modal(
     'New guest pass',
-    `<form class="stack" id="newpass"><label>Recipient label<input name="label" required maxlength="60" placeholder="Hiring team"></label>
+    `<form class="stack" id="newpass"><label>Recipient label<input name="label" required maxlength="60" ${state.sharedDemo ? 'readonly value="Demo reviewer ' + (state.passes.length + 1) + '"' : 'placeholder="Hiring team"'}></label>
  <label>Expires after<select name="hours"><option value="1">1 hour</option>${state.publicDemo ? '' : '<option value="24" selected>24 hours</option><option value="48">48 hours</option>'}</select></label>
  <div><span class="darkLabel">Allowed projects</span>${state.cards.map((c) => `<label class="check"><input type="checkbox" name="project" value="${c.id}">${esc(c.title)} ${c.demo ? '(demo)' : ''}</label>`).join('')}</div>
  <p class="noticeBox">Strict NDA · No source code, identity, secrets or other projects. ${state.publicDemo ? 'Use a fictional label. Passes work in this browser session only.' : 'Share a pass only with the intended recipient.'}</p>
@@ -484,7 +484,10 @@ try {
 } catch {
   $('workspace').textContent = 'Cannot open this vault. Check your connection and reload in a moment.';
 }
-setInterval(() => {
-  if ($('events') && !document.hidden)
-    void refreshAudit().catch(() => notify('Audit connection interrupted. Retrying…'));
-}, 1800);
+setInterval(
+  () => {
+    if ($('events') && !document.hidden)
+      void refreshAudit().catch(() => notify('Audit connection interrupted. Retrying…'));
+  },
+  state?.sharedDemo ? 12000 : 1800,
+);

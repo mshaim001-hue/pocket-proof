@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "build",
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": [
+    "mcp-server/serverless.ts"
+  ]
+}
