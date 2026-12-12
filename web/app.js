@@ -51,6 +51,13 @@ const jobs = [
   'Privacy tooling team looking for Python, FastAPI, Docker and PostgreSQL.',
   'Backend role: Go, MCP, SQLite and Kafka.',
 ];
+// Illustrative demo copy, kept separate from Git evidence and guest data.
+const demoOutcomes = new Map([
+  ['demo-orbit', 'Multi-agent routing and compliance checks for automated client onboarding workflows.'],
+  ['demo-veil', 'Local PII redaction and auto-classification pipeline for client document packs.'],
+  ['demo-port', 'Scoped read-only MCP bridge connecting internal data sources to AI agents with audit logging.'],
+]);
+const demoOutcome = (c) => (c.demo ? demoOutcomes.get(c.id) : undefined);
 let state,
   page = 'vault',
   filter = 'all',
@@ -107,9 +114,11 @@ const art = `<svg class="art" viewBox="0 0 500 250" fill="none" aria-hidden="tru
 </g><path d="M103 76h20m-10-10v20M409 153h21m-10-11v21M400 36h12m-6-6v12" stroke="#b8ef8d" stroke-width="2"/></svg>`;
 function card(c, i) {
   const f = c.facts;
+  const outcome = demoOutcome(c);
   return `<article class="card">
  <div class="between"><div class="tile v${i % 3}">${icon(['network', 'file', 'plug'][i % 3])}</div>${badge(c)}</div>
  <div><h3>${esc(c.title)}</h3><div class="small smallrow">${month(f.start)} – ${month(f.end)} · ${c.demo ? 'Demo sample' : 'Local scan'}</div></div>
+ ${outcome ? `<p class="card-outcome">${esc(outcome)}</p>` : ''}
  ${tags(f.stack)}
  <div class="metrics"><div class="metric"><small>Commits</small><b>${f.commits}</b></div><div class="metric"><small>Author share</small><b>${f.share === null ? 'N/A' : f.share + '%'}</b></div></div>
  <footer class="between"><span class="small smallrow">${icon('lock')}NDA protected${c.hidden.length ? ' · ' + c.hidden.length + ' hidden' : ''}</span>
@@ -122,15 +131,19 @@ function vault() {
   return (
     head(
       'Experience vault',
-      state.publicDemo
-        ? 'Synthetic projects only. Use sample data, not private information.'
-        : 'Share evidence of your work, not the code behind it.',
+      'Prove private NDA work for freelancers &amp; contractors to client and hiring agents over MCP — scanned locally from Git, zero source code uploaded.',
       (state.publicDemo ? '' : btn('import', 'Import scan', '', 'import')) +
         btn('new', 'New guest pass', 'ink', 'plus'),
     ) +
     `<section class="hero"><div class="intro"><div class="eyebrow">${icon('lab')}Interactive demo</div>
  <h2>See what a recruiter sees.</h2><p>Give a recruiter agent access to two sample projects. Watch it check role fit over MCP while private details stay off limits.</p>
- ${btn('demo', 'Run recruiter demo', 'lime', 'lab')}</div>${art}</section>
+ ${btn('demo', 'Run recruiter demo', 'lime', 'lab')}
+ <ol class="judge-steps" aria-label="Judge walkthrough">
+   <li>Run recruiter demo</li>
+   <li>Click Test NDA leak attempt, then check Audit log</li>
+   <li>Open View proof and edit a metric to test the SHA-256 tamper check</li>
+ </ol></div>${art}</section>
+ ${state.publicDemo ? '<p class="sample-notice">Synthetic projects only. Use sample data, not private information.</p>' : ''}
  <div class="between section"><h2>Experience cards <span class="muted"> · ${visible.length}</span></h2>
  <div class="switch" ${state.publicDemo ? 'hidden' : ''}>${(state.publicDemo
    ? []
@@ -268,9 +281,11 @@ function newPass() {
 }
 function edit(c) {
   const f = c.facts;
+  const outcome = demoOutcome(c);
   modal(
     c.title,
     `<form class="stack" id="edit" data-id="${c.id}"><div class="inline">${badge(c)}<small>${c.demo ? 'Synthetic sample' : 'Local scan'}</small></div>
+ ${outcome ? `<section class="proof-outcome" aria-label="Sample project outcome"><p class="darkLabel">Sample project outcome</p><p>${esc(outcome)}</p><small>Illustrative description, not Git-verified.</small></section>` : ''}
  <div>${tags([...f.architecture, ...f.documentation])}</div>
  <div class="two">${['commits', 'share', 'start', 'end'].map((k) => `<label>${names[k]}${c.changed.includes(k) ? ' · Edited' : ''}<input name="${k}" type="${['start', 'end'].includes(k) ? 'date' : 'number'}" value="${esc(f[k])}" ${k === 'share' ? 'step="0.1" min="0" max="100"' : 'required'}></label>`).join('')}</div>
  <label>Engineering pattern (inferred)<select name="challenge">${state.claims.map((a) => `<option ${a === f.challenge ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>

@@ -241,6 +241,46 @@ p {
   position: relative;
   z-index: 1;
 }
+
+.judge-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  max-width: 565px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  counter-reset: judge-step;
+}
+.judge-steps li {
+  counter-increment: judge-step;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  color: #e0eae1;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.judge-steps li::before {
+  content: counter(judge-step);
+  flex: none;
+  color: #bcf496;
+  font-weight: 750;
+}
+.sample-notice {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.card-outcome {
+  margin-top: -7px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.proof-outcome {
+  border-left: 2px solid var(--line);
+  padding-left: 11px;
+}
 .hero h2 {
   font-size: 30px;
   line-height: 1.14;
