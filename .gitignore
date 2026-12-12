@@ -1,0 +1,12 @@
+node_modules/
+.pocket-proof/
+.env*
+*.sqlite*
+*.log
+.DS_Store
+coverage/
+dist/
+*.tsbuildinfo
+build/
+public/
+.vercel/

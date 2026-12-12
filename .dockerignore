@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!scanner/schema.ts
+!mcp-server/demo.ts
+!mcp-server/http.ts
+!mcp-server/start.ts
+!mcp-server/tools.ts
+!mcp-server/vault.ts
+!web/app.js
+!web/index.html
+!web/icon.svg
+!web/style.css

@@ -1,0 +1,28 @@
+{
+  "name": "pocket-proof",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node mcp-server/start.ts",
+    "scan": "node scanner/cli.ts",
+    "mcp": "node mcp-server/stdio.ts",
+    "test": "node --test tests/*.test.ts",
+    "check": "tsc --noEmit",
+    "smoke": "node tests/browser.ts",
+    "build": "tsc -p tsconfig.vercel.json && node scripts/package-demo.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "smol-toml": "1.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3"
+  }
+}

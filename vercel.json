@@ -1,0 +1,58 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "installCommand": "npm ci --include=dev --ignore-scripts",
+  "outputDirectory": "public",
+  "functions": {
+    "api/proof.mjs": {
+      "includeFiles": "build/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/proof?route=/"
+    },
+    {
+      "source": "/app.js",
+      "destination": "/api/proof?route=/app.js"
+    },
+    {
+      "source": "/icon.svg",
+      "destination": "/api/proof?route=/icon.svg"
+    },
+    {
+      "source": "/style.css",
+      "destination": "/api/proof?route=/style.css"
+    },
+    {
+      "source": "/api/vault",
+      "destination": "/api/proof?route=/api/vault"
+    },
+    {
+      "source": "/api/audit",
+      "destination": "/api/proof?route=/api/audit"
+    },
+    {
+      "source": "/api/edit",
+      "destination": "/api/proof?route=/api/edit"
+    },
+    {
+      "source": "/api/passes",
+      "destination": "/api/proof?route=/api/passes"
+    },
+    {
+      "source": "/api/revoke",
+      "destination": "/api/proof?route=/api/revoke"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/proof?route=/mcp"
+    },
+    {
+      "source": "/healthz",
+      "destination": "/api/proof?route=/healthz"
+    }
+  ]
+}

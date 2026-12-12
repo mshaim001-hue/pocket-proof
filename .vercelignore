@@ -1,0 +1,15 @@
+node_modules
+build
+public
+.pocket-proof
+.env*
+*.sqlite*
+*.log
+.git
+.DS_Store
+scanner/cli.ts
+scanner/scan.ts
+mcp-server/stdio.ts
+mcp-server/start.ts
+mcp-server/http.ts
+tests/
