@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pocket Proof · Experience vault</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <button class="brand plain" data-page="vault">
+          <img src="/icon.svg" width="34" height="34" alt="" />Pocket Proof
+        </button>
+        <nav id="nav" aria-label="Workspace"></nav>
+        <div class="local"><i></i>Local vault</div>
+      </div>
+    </header>
+    <main id="workspace" class="wrap" aria-live="polite"><p>Opening local vault…</p></main>
+    <dialog id="modal"><div id="modalBody"></div></dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
