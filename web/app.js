@@ -122,18 +122,24 @@ function vault() {
   return (
     head(
       'Experience vault',
-      'Share evidence of your work, not the code behind it.',
-      btn('import', 'Import scan', '', 'import') + btn('new', 'New guest pass', 'ink', 'plus'),
+      state.publicDemo
+        ? 'Synthetic projects only. Use sample data, not private information.'
+        : 'Share evidence of your work, not the code behind it.',
+      (state.publicDemo ? '' : btn('import', 'Import scan', '', 'import')) +
+        btn('new', 'New guest pass', 'ink', 'plus'),
     ) +
     `<section class="hero"><div class="intro"><div class="eyebrow">${icon('lab')}Interactive demo</div>
  <h2>See what a recruiter sees.</h2><p>Give a recruiter agent access to two sample projects. Watch it check role fit over MCP while private details stay off limits.</p>
  ${btn('demo', 'Run recruiter demo', 'lime', 'lab')}</div>${art}</section>
  <div class="between section"><h2>Experience cards <span class="muted"> · ${visible.length}</span></h2>
- <div class="switch">${[
-   ['all', 'All projects'],
-   ['demo', 'Demo'],
-   ['local', 'Local scans'],
- ]
+ <div class="switch" ${state.publicDemo ? 'hidden' : ''}>${(state.publicDemo
+   ? []
+   : [
+       ['all', 'All projects'],
+       ['demo', 'Demo'],
+       ['local', 'Local scans'],
+     ]
+ )
    .map(([k, v]) => `<button data-filter="${k}" class="${filter === k ? 'active' : ''}">${v}</button>`)
    .join('')}</div></div>
  ${visible.length ? `<div class="cards">${visible.map(card).join('')}</div>` : `<div class="panel empty"><h3>No local scans yet</h3>${btn('import', 'Import a repository')}</div>`}
@@ -180,11 +186,13 @@ function lab() {
   return (
     head(
       'Recruiter sandbox',
-      'A deterministic agent calls the local MCP server. No paid key required.',
+      state.publicDemo
+        ? 'Session-only MCP demo. Use a fictional role and no personal data.'
+        : 'A deterministic agent calls the local MCP server. No paid key required.',
       btn('demo', 'Use demo pass & run', 'ink', 'lab'),
     ) +
     `<div class="split"><section class="panel stack">
- <h2>Role brief</h2><label>Guest MCP pass<input id="token" type="password" autocomplete="off" placeholder="Paste a guest pass"></label>
+ <h2>Role brief</h2><label>Guest MCP pass<input id="token" type="password" autocomplete="off"  ${state.publicDemo ? 'readonly placeholder="Generated for this browser"' : 'placeholder="Paste a guest pass"'}></label>
  <label>Role preset<select id="role">${['Agent engineer', 'Privacy engineer', 'Backend engineer'].map((role, i) => `<option value="${i}" ${i === selectedJob ? 'selected' : ''}>${role}</option>`).join('')}</select></label>
  <label>Job description<textarea id="job" rows="5" maxlength="8000">${esc(job)}</textarea></label>
  ${btn('run', 'Run recruiter agent', 'ink wide', 'lab')}${btn('nda', 'Test NDA leak attempt', 'danger wide', 'shield')}
@@ -216,6 +224,8 @@ function updateTrace() {
     .forEach((b) => (b.disabled = running));
 }
 function render() {
+  document.querySelector('.local').innerHTML =
+    '<i></i>' + (state.publicDemo ? 'Public demo' : 'Local vault');
   $('nav').innerHTML = Object.entries(labels)
     .map(
       ([key, title]) =>
@@ -250,9 +260,9 @@ function newPass() {
   modal(
     'New guest pass',
     `<form class="stack" id="newpass"><label>Recipient label<input name="label" required maxlength="60" placeholder="Hiring team"></label>
- <label>Expires after<select name="hours"><option value="1">1 hour</option><option value="24" selected>24 hours</option><option value="48">48 hours</option></select></label>
+ <label>Expires after<select name="hours"><option value="1">1 hour</option>${state.publicDemo ? '' : '<option value="24" selected>24 hours</option><option value="48">48 hours</option>'}</select></label>
  <div><span class="darkLabel">Allowed projects</span>${state.cards.map((c) => `<label class="check"><input type="checkbox" name="project" value="${c.id}">${esc(c.title)} ${c.demo ? '(demo)' : ''}</label>`).join('')}</div>
- <p class="noticeBox">Strict NDA · No source code, identity, secrets or other projects. Share a pass only with the intended recipient.</p>
+ <p class="noticeBox">Strict NDA · No source code, identity, secrets or other projects. ${state.publicDemo ? 'Use a fictional label. Passes work in this browser session only.' : 'Share a pass only with the intended recipient.'}</p>
  <button class="ink">Create guest pass</button></form>`,
   );
 }
@@ -398,11 +408,13 @@ document.addEventListener('submit', async (e) => {
       trace = [];
       modal(
         'Pass created',
-        `<div class="stack"><p>Copy this bearer token now. Only its digest is saved. Expires ${time(pass.expires)}.</p>
+        state.publicDemo
+          ? `<div class="stack"><p>This one-hour pass only works in this browser session. It is ready in the sandbox.</p>${btn('sandbox', 'Open sandbox', 'ink')}</div>`
+          : `<div class="stack"><p>Copy this bearer token now. Only its digest is saved. Expires ${time(pass.expires)}.</p>
    <input aria-label="New token" id="issued" type="password" readonly><div class="actions">${btn('copy', 'Copy pass', 'ink')}${btn('sandbox', 'Open sandbox')}</div>
    <small>Local MCP endpoint</small><code>${esc(location.origin)}/mcp</code></div>`,
       );
-      $('issued').value = token;
+      if (!state.publicDemo) $('issued').value = token;
     } else if (form.id === 'edit') {
       const changes = Object.fromEntries(['start', 'end', 'challenge'].map((k) => [k, values.get(k)]));
       changes.commits = Number(values.get('commits'));
@@ -444,13 +456,13 @@ document.addEventListener('click', async (e) => {
       notify('Snapshot restored');
     } else if (a === 'close') $('modal').close();
     else if (a === 'new') newPass();
-    else if (a === 'import')
+    else if (!state.publicDemo && a === 'import')
       modal(
         'Import a local scan',
         `<div class="stack"><p>From the Pocket Proof directory, run this command with a Git repository or a folder of repositories. Only committed metadata is read.</p>
     <pre>npm run scan -- "/path/to/repository"</pre><p>Git’s configured email determines your author share. No source or file names are stored. Refresh to view new cards.</p>${btn('refresh', 'View local scans', 'ink')}</div>`,
       );
-    else if (a === 'refresh') {
+    else if (!state.publicDemo && a === 'refresh') {
       await load();
       filter = 'local';
       $('modal').close();
@@ -470,7 +482,7 @@ try {
   await load();
   render();
 } catch {
-  $('workspace').textContent = 'Cannot open the vault. Use the local URL printed by npm start.';
+  $('workspace').textContent = 'Cannot open this vault. Check your connection and reload in a moment.';
 }
 setInterval(() => {
   if ($('events') && !document.hidden)

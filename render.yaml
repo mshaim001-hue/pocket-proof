@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pocket-proof-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PUBLIC_DEMO
+        value: "1"

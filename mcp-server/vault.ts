@@ -1,10 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
-import { createHmac, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHmac, createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { claims, fields, fingerprint, type Facts } from '../scanner/scan.ts';
+import { claims, fields, fingerprint, type Facts } from '../scanner/schema.ts';
 
 const digest = (s: string) => createHash('sha256').update(s).digest('hex');
 const secret = () => randomBytes(32).toString('base64url');
@@ -94,18 +94,30 @@ const passInput = z.object({
 export class Vault {
   db: DatabaseSync;
   owner: string;
-  constructor(path = process.env.POCKET_HOME || join(homedir(), '.pocket-proof')) {
-    mkdirSync(path, { recursive: true, mode: 0o700 });
-    const key = join(path, 'owner-token');
-    try {
-      writeFileSync(key, secret(), { mode: 0o600, flag: 'wx' });
-    } catch (e: any) {
-      if (e.code !== 'EEXIST') throw e;
+  readonly publicDemo: boolean;
+  static synthetic() {
+    return new Vault(null);
+  }
+  constructor(path: string | null = process.env.POCKET_HOME || join(homedir(), '.pocket-proof')) {
+    this.publicDemo = path === null;
+    if (path === null) {
+      this.owner = secret();
+      this.db = new DatabaseSync(':memory:');
+      this.db.exec('PRAGMA temp_store=MEMORY;');
+    } else {
+      if (process.env.PUBLIC_DEMO === '1') throw Error('Local vault disabled in public demo');
+      mkdirSync(path, { recursive: true, mode: 0o700 });
+      const key = join(path, 'owner-token');
+      try {
+        writeFileSync(key, secret(), { mode: 0o600, flag: 'wx' });
+      } catch (e: any) {
+        if (e.code !== 'EEXIST') throw e;
+      }
+      this.owner = readFileSync(key, 'utf8').trim();
+      if (this.owner.length < 40) throw new Error('Missing owner credential');
+      this.db = new DatabaseSync(join(path, 'vault.sqlite'));
+      this.db.exec('PRAGMA busy_timeout=4000; PRAGMA journal_mode=WAL;');
     }
-    this.owner = readFileSync(key, 'utf8').trim();
-    if (this.owner.length < 40) throw new Error('Missing owner credential');
-    this.db = new DatabaseSync(join(path, 'vault.sqlite'));
-    this.db.exec('PRAGMA busy_timeout=4000; PRAGMA journal_mode=WAL;');
     this.db.exec(
       'CREATE TABLE IF NOT EXISTS cards (id TEXT PRIMARY KEY, title TEXT, demo INTEGER, baseline TEXT, fingerprint TEXT, facts TEXT, hidden TEXT);' +
         'CREATE TABLE IF NOT EXISTS passes (id TEXT PRIMARY KEY, digest TEXT UNIQUE, label TEXT, projects TEXT, expires INTEGER, revoked INTEGER DEFAULT 0);' +
@@ -126,6 +138,7 @@ export class Vault {
     this.db.prepare(query).run(id, title, +isDemo, data, fingerprint(facts), data, '[]');
   }
   importScan(path: string, facts: Facts) {
+    if (this.publicDemo) throw Error('No imports in demo');
     const id = 'local-' + createHmac('sha256', this.owner).update(path).digest('hex').slice(0, 16);
     this.add(id, 'Private project ' + id.slice(-4).toUpperCase(), false, facts);
     return this.card(id);
@@ -178,9 +191,11 @@ export class Vault {
   }
   issue(data: unknown, now = Date.now()) {
     const { label, hours, projects } = passInput.parse(data);
+    if (this.publicDemo && hours !== 1) throw Error('Only one-hour passes in demo');
+    if (this.publicDemo && this.passes().length >= 20) throw new DemoLimit();
     const ids = [...new Set(projects)];
     for (const id of ids) this.row(id);
-    const token = secret(),
+    const token = (this.publicDemo ? 'demo_' : '') + secret(),
       id = randomUUID(),
       expires = now + hours * 3600000;
     this.db
@@ -204,7 +219,10 @@ export class Vault {
       }));
   }
   identify(token: string, now = Date.now()): Principal | null {
-    if (token === this.owner) return { id: 'owner', label: 'Owner', role: 'owner', projects: null };
+    const actual = Buffer.from(token),
+      expected = Buffer.from(this.owner);
+    if (!this.publicDemo && actual.length === expected.length && timingSafeEqual(actual, expected))
+      return { id: 'owner', label: 'Owner', role: 'owner', projects: null };
     const row = this.db
       .prepare('SELECT * FROM passes WHERE digest=? AND expires>? AND revoked=0')
       .get(digest(token), now);
@@ -227,9 +245,11 @@ export class Vault {
     this.db
       .prepare('INSERT INTO events(time,label,tool,summary,status) VALUES(?,?,?,?,?)')
       .run(Date.now(), label, tool, summary, status);
+    if (this.publicDemo) this.db.exec('DELETE FROM events WHERE id <= (SELECT max(id) FROM events)-100');
   }
   events() {
     return this.db.prepare('SELECT * FROM events ORDER BY id DESC LIMIT 200').all();
   }
 }
 export type Card = ReturnType<Vault['card']>;
+export class DemoLimit extends Error {}

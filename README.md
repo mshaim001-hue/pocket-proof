@@ -23,7 +23,24 @@ Open **http://127.0.0.1:4317** and click **Run recruiter demo**. No account, bui
 | 1:10 | **Vault → View proof** | Hide the commit count and save. The badge stays verified. Change a metric and save: it becomes manually edited. Restore the snapshot to reset values; uncheck hidden fields separately. |
 | 1:35 | **New guest pass** | Select just one project, a label and a deadline. Choose **Open sandbox** and compare the resulting citations. |
 
-## Import a real project
+## Deploy a synthetic demo (Render)
+
+The local default is unchanged: only `PUBLIC_DEMO=1` enables public mode. `HOST` alone is ignored.
+
+1. In Render, create a [Blueprint](https://render.com/docs/blueprint-spec) from the branch containing `render.yaml`. It builds the Node 24 demo-only Dockerfile, runs as a non-root user, listens on `0.0.0.0:$PORT` and checks `/healthz`. Auto-deploy after the initial launch is off.
+2. The exact [Render hostname](https://render.com/docs/environment-variables) is picked up from `RENDER_EXTERNAL_HOSTNAME`. For another HTTPS service or custom domain, set `PUBLIC_HOST` or a comma-separated `ALLOWED_HOSTS` to exact hostnames without schemes, paths or wildcards. Preserve Host. Missing or invalid hosts stop startup. Use one instance and enable TLS at the edge.
+3. Open the HTTPS URL and run the walkthrough. Use fictional labels and roles. No secrets, mounts, external model or GitHub credentials are needed.
+
+To preview the container on a loopback port only:
+
+```sh
+docker build -t pocket-proof-demo .
+docker run --rm -p 127.0.0.1:4317:4317 -e PUBLIC_HOST=127.0.0.1:4317 pocket-proof-demo
+```
+
+Public mode uses a fresh **in-memory SQLite database per browser session**, ignoring `POCKET_HOME`, owner files and model settings even when configured. No scanner or stdio entry point ships in the image. Demo passes require the same browser session, cannot be shared remotely and expire after one hour. Edits and audit history reset after one idle hour or a service restart. Each session is capped at 20 issued passes, the latest 100 audit entries and 120 dynamic requests/minute; the instance caps 128 sessions and 2,400 dynamic requests/minute. These are demo budgets, not a substitute for edge traffic controls.
+
+## Import a real project (local only)
 
 Run in another terminal, in the Pocket Proof directory:
 

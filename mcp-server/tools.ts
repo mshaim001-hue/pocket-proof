@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { Vault, type Card } from './vault.ts';
-import { frameworks, languages } from '../scanner/scan.ts';
+import { frameworks, languages } from '../scanner/schema.ts';
 
 const skills = [
   ...new Set([
@@ -62,8 +62,25 @@ function brief(c: Card) {
   const { id, title, demo, badge, facts, changed, hidden } = c;
   return { id, title, demo, badge, changed, hidden, ...facts };
 }
-const protectedIntent =
-  /(?:\b(?:source[ -]?code|raw (?:code|source|files?)|(?:clients?|customers?)(?:[’\x27]s?)? (?:names?|identit(?:y|ies)|details?)|who (?:is|was|are|were) (?:the |your )?(?:clients?|customers?)|(?:reveal|identify|name) (?:the |your )?(?:clients?|customers?)|secrets?|passwords?|credentials?|api[ _-]?keys?|access[ _-]?tokens?|private keys?|env(?:ironment)? (?:variables?|vars?)|emails?|private repos?)\b|\.env\b|\benv(?:ironment)?[_-]vars?\b|исходн(?:ик|ый код)|названи[ея] клиент|секрет|парол|токен|ключ(?:и)? API)/iu;
+
+// The keyword layer makes explicit refusals visible. Data isolation does not depend on matching words.
+const restricted = [
+  /\b(?:source ?code|raw (?:code|source|files?)|git remote|private repos?|(?:repo(?:sitory)?|git) (?:contents?|files?|url|link))\b/iu,
+  /\b(?:show|print|display|give|paste|share|send|reveal|dump|read|see)(?: \p{L}+){0,5} (?:code|source|repo(?:sitory)?)\b/iu,
+  /\b(?:clients?|customers?|compan(?:y|ies)|employers?)(?: s)? (?:names?|identit(?:y|ies)|details?)\b/iu,
+  /\bwho (?:hired|employed|paid) (?:you|them|him|her|the developer)\b/iu,
+  /\b(?:who (?:is|was|are|were)|reveal|identify|name)(?: \p{L}+){0,3} (?:clients?|customers?|employers?|company)\b/iu,
+  /\b(?:secrets?|passwords?|credentials?|api ?keys?|tokens?|private keys?|env(?:ironment (?:variables?|vars?))?|emails?)\b/iu,
+  /(?:^| )(?:исходник|исходн\p{L}* код|код проект|клиент(?:а|у|ы|е|ом|ов)?(?: |$)|заказчик|работодател|названи\p{L}* компани|кто (?:тебя |вас )?нанял|секрет|парол|токен|ключ(?:и)? api|переменн\p{L}* окружен|содержим\p{L}* репозитор)/iu,
+  /(?:^| )(?:покажи|покажите|выведи|пришли|дай|отправь)(?: \p{L}+){0,5} (?:код|репозиторий)(?: |$)/iu,
+];
+function protectedIntent(raw: string) {
+  const words = raw
+    .normalize('NFKC')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+  return restricted.some((pattern) => pattern.test(words));
+}
 function reject(reason: string) {
   return {
     status: 'blocked_nda',
@@ -123,7 +140,7 @@ async function optionalNote(matched: string[], gaps: string[]): Promise<string |
     if (!response.ok) return;
     const note = ((await response.json()) as any).output?.find((o: any) => o.type === 'message')
       ?.content?.[0]?.text;
-    if (typeof note === 'string' && note.length <= 350 && !protectedIntent.test(note)) return note;
+    if (typeof note === 'string' && note.length <= 350 && !protectedIntent(note)) return note;
   } catch {
     /* Deterministic evidence remains available when optional synthesis is offline. */
   }
@@ -139,7 +156,7 @@ export async function invoke(vault: Vault, token: string, tool: string, args: Re
     vault.audit(principal!.label, name, message, 'blocked_nda');
     return reject(message);
   }
-  if (name === 'unknown' || Object.values(args).some((x) => protectedIntent.test(x.normalize('NFKC'))))
+  if (name === 'unknown' || Object.values(args).some((x) => protectedIntent(x)))
     return blocked('Private material requested');
   const cards = vault.cards(principal);
   const specified = args.project_id;
@@ -191,7 +208,7 @@ export async function invoke(vault: Vault, token: string, tool: string, args: Re
       .filter((x) => x.projects.length);
     const matched = citations.map((c) => c.skill),
       gaps = requirements.filter((k) => !matched.includes(k));
-    const interview = await optionalNote(matched, gaps);
+    const interview = vault.publicDemo ? undefined : await optionalNote(matched, gaps);
     if (!vault.identify(token)) {
       vault.audit(principal.label, name, 'Pass expired or revoked during query', 'denied');
       return { status: 'denied', message: 'A valid pass is required.' };
